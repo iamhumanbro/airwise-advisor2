@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirWise Advisor - ที่ปรึกษาคุณภาพอากาศอัจฉริยะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
+        }
+        .tab-inactive:hover {
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">AirWise Advisor</h1>
+                    <p class="text-xs text-gray-500">ที่ปรึกษาคุณภาพอากาศอัจฉริยะ</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b sticky top-[73px] z-40">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex overflow-x-auto">
+                <button onclick="showTab('dashboard')" id="tab-dashboard" class="tab-active flex items-center gap-2 px-4 py-3 transition-colors whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                    <span class="text-sm">แดชบอร์ด</span>
+                </button>
+                <button onclick="showTab('map')" id="tab-map" class="tab-inactive flex items-center gap-2 px-4 py-3 transition-colors whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span class="text-sm">แผนที่</span>
+                </button>
+                <button onclick="showTab('profile')" id="tab-profile" class="tab-inactive flex items-center gap-2 px-4 py-3 transition-colors whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span class="text-sm">โปรไฟล์</span>
+                </button>
+                <button onclick="showTab('resources')" id="tab-resources" class="tab-inactive flex items-center gap-2 px-4 py-3 transition-colors whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span class="text-sm">ทรัพยากร</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-6 pb-20">
+        <!-- Dashboard Tab -->
+        <div id="content-dashboard" class="space-y-6">
+            <!-- AQI Card -->
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-gray-600 mb-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            </svg>
+                            <span class="text-sm" id="location-text">เชียงใหม่, ประเทศไทย</span>
+                        </div>
+                        <div class="text-xs text-gray-500" id="timestamp"></div>
+                    </div>
+                    <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </div>
+
+                <div class="flex items-end gap-8 mb-6">
+                    <div>
+                        <div class="text-5xl font-bold text-gray-800" id="aqi-value">85</div>
+                        <div class="text-lg font-semibold text-yellow-500 mt-1" id="aqi-label">ปานกลาง</div>
+                        <div class="text-sm text-gray-600 mt-1">AQI (Air Quality Index)</div>
+                    </div>
+                    <div class="pb-2">
+                        <div class="text-3xl font-bold text-gray-700" id="pm25-value">35.2</div>
+                        <div class="text-sm text-gray-600">PM2.5 (µg/m³)</div>
+                    </div>
+                </div>
+
+                <div class="bg-yellow-500 text-white rounded-xl p-4" id="advice-box">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="text-sm leading-relaxed" id="advice-text">⚠ กลุ่มเสี่ยงควรระวัง คนทั่วไปใช้ชีวิตปกติได้</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Box -->
+            <div id="alert-box" class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg hidden">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                    <div>
+                        <div class="font-semibold text-red-800">แจ้งเตือนคุณภาพอากาศ</div>
+                        <div class="text-sm text-red-700 mt-1" id="alert-text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Chart -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">พยากรณ์คุณภาพอากาศ 12 ชั่วโมง</h3>
+                </div>
+                <canvas id="forecastChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- Map Tab -->
+        <div id="content-map" class="space-y-6 hidden">
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">แผนที่ความเสี่ยงมลพิษ</h3>
+                </div>
+                
+                <!-- Map Mock -->
+                <div class="bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl p-8 mb-4 h-64 flex items-center justify-center">
+                    <div class="text-center">
+                        <svg class="w-16 h-16 text-blue-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        </svg>
+                        <div class="text-gray-600 font-medium">แผนที่แสดงระดับ PM2.5</div>
+                        <div class="text-sm text-gray-500 mt-1">เชื่อมต่อกับ API แผนที่จริงเพื่อแสดง Heatmap</div>
+                    </div>
+                </div>
+
+                <!-- Area List -->
+                <div class="space-y-2" id="area-list"></div>
+            </div>
+
+
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="content-profile" class="space-y-6 hidden">
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-6">
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">โปรไฟล์สุขภาพ</h3>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">โรคประจำตัว</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="checkbox" id="hasAsthma" onchange="updateHealthProfile()" class="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                                <span class="text-gray-700">โรคหอบหืด (Asthma)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="checkbox" id="hasCOPD" onchange="updateHealthProfile()" class="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                                <span class="text-gray-700">โรคปอดอุดกั้นเรื้อรัง (COPD)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="checkbox" id="hasAllergies" onchange="updateHealthProfile()" class="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                                <span class="text-gray-700">โรคภูมิแพ้ทางเดินหายใจ</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            เกณฑ์แจ้งเตือน AQI
+                        </label>
+                        <div class="flex items-center gap-4">
+                            <input type="range" id="alertThreshold" min="50" max="200" step="10" value="100" 
+                                   oninput="updateThreshold(this.value)" class="flex-1">
+                            <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg font-semibold min-w-[60px] text-center" id="threshold-display">100</div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">
+                            แจ้งเตือนเมื่อค่า AQI สูงกว่า <span id="threshold-text">100</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            <div class="text-sm text-blue-800">
+                                <div class="font-semibold mb-1">การตั้งค่าของคุณ</div>
+                                <div id="profile-status">คุณไม่อยู่ในกลุ่มเสี่ยงพิเศษ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div id="content-resources" class="space-y-6 hidden">
+            <!-- AQI Levels -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">ความหมายระดับ AQI</h3>
+                </div>
+                <div class="space-y-3" id="aqi-levels"></div>
+            </div>
+
+            <!-- Prevention Tips -->
+            <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">วิธีป้องกันตัวเอง</h3>
+                </div>
+                <ul class="space-y-3 text-gray-700">
+                    <li class="flex gap-3">
+                        <span class="text-blue-600 font-bold">•</span>
+                        <span>สวมหน้ากาก N95 หรือ KN95 เมื่อออกนอกบ้าน</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-600 font-bold">•</span>
+                        <span>ใช้เครื่องฟอกอากาศภายในบ้านที่มีฟิลเตอร์ HEPA</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-600 font-bold">•</span>
+                        <span>ปิดประตูหน้าต่างเมื่อคุณภาพอากาศแย่</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-600 font-bold">•</span>
+                        <span>หลีกเลี่ยงการออกกำลังกายกลางแจ้งในช่วงที่ค่า AQI สูง</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-blue-600 font-bold">•</span>
+                        <span>ดื่มน้ำให้เพียงพอและรับประทานอาหารที่มีสารต้านอนุมูลอิสระ</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="bg-gradient-to-br from-red-50 to-pink-50 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800">ติดต่อฉุกเฉิน</h3>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center p-3 bg-white rounded-lg">
+                        <span class="font-medium text-gray-700">กรมควบคุมมลพิษ</span>
+                        <a href="tel:1650" class="text-blue-600 font-semibold hover:underline">1650</a>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-white rounded-lg">
+                        <span class="font-medium text-gray-700">ศูนย์บริการการแพทย์ฉุกเฉิน</span>
+                        <a href="tel:1669" class="text-blue-600 font-semibold hover:underline">1669</a>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-white rounded-lg">
+                        <span class="font-medium text-gray-700">สายด่วนสาธารณสุข</span>
+                        <a href="tel:1422" class="text-blue-600 font-semibold hover:underline">1422</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global Variables
+        let aqiData = {
+            aqi: 85,
+            pm25: 35.2,
+            location: 'เชียงใหม่, ประเทศไทย',
+            forecast: [
+                { time: '00:00', aqi: 85 },
+                { time: '03:00', aqi: 78 },
+                { time: '06:00', aqi: 92 },
+                { time: '09:00', aqi: 105 },
+                { time: '12:00', aqi: 98 },
+                { time: '15:00', aqi: 88 },
+                { time: '18:00', aqi: 95 },
+                { time: '21:00', aqi: 82 }
+            ],
+            heatmapData: [
+                { lat: 18.7883, lng: 98.9853, pm25: 35.2, area: 'ใจกลางเมือง' },
+                { lat: 18.8000, lng: 98.9700, pm25: 42.8, area: 'สันทราย' },
+                { lat: 18.7700, lng: 99.0100, pm25: 38.5, area: 'หางดง' },
+                { lat: 18.8100, lng: 99.0000, pm25: 31.2, area: 'แม่ริม' },
+                { lat: 18.7600, lng: 98.9600, pm25: 45.6, area: 'สารภี' }
+            ]
+        };
+
+        let healthProfile = {
+            hasAsthma: false,
+            hasCOPD: false,
+            hasAllergies: false,
+            alertThreshold: 100
+        };
+
+        let forecastChart = null;
+
+        // Helper Functions
+        function getAQIColor(aqi) {
+            if (aqi <= 50) return { bg: 'bg-green-500', text: 'text-green-500', label: 'ดี' };
+            if (aqi <= 100) return { bg: 'bg-yellow-500', text: 'text-yellow-500', label: 'ปานกลาง' };
+            if (aqi <= 150) return { bg: 'bg-orange-500', text: 'text-orange-500', label: 'ไม่ดีต่อกลุ่มเสี่ยง' };
+            if (aqi <= 200) return { bg: 'bg-red-500', text: 'text-red-500', label: 'ไม่ดี' };
+            return { bg: 'bg-purple-600', text: 'text-purple-600', label: 'อันตราย' };
+        }
+
+        function getHealthAdvice(aqi) {
+            const hasCondition = healthProfile.hasAsthma || healthProfile.hasCOPD || healthProfile.hasAllergies;
+            
+            if (aqi <= 50) {
+                return hasCondition 
+                    ? '✓ อากาศดี เหมาะสำหรับกิจกรรมกลางแจ้ง'
+                    : '✓ อากาศคุณภาพดี ออกกำลังกายได้ตามปกติ';
+            }
+            if (aqi <= 100) {
+                return hasCondition
+                    ? '⚠ ลดกิจกรรมกลางแจ้งที่หนักหน่วง พกยาตามตัว'
+                    : '⚠ กลุ่มเสี่ยงควรระวัง คนทั่วไปใช้ชีวิตปกติได้';
+            }
+            if (aqi <= 150) {
+                return hasCondition
+                    ? '⛔ หลีกเลี่ยงกิจกรรมกลางแจ้ง สวมหน้ากากเสมอ'
+                    : '⚠ ลดระยะเวลากิจกรรมกลางแจ้ง สังเกตอาการ';
+            }
+            return hasCondition
+                ? '🚨 อยู่ในบ้านและปิดประตูหน้าต่าง ใช้เครื่องฟอกอากาศ'
+                : '⛔ อันตราย หลีกเลี่ยงกิจกรรมกลางแจ้งทั้งหมด';
+        }
+
+        // Tab Switching
+        function showTab(tabName) {
+            const tabs = ['dashboard', 'map', 'profile', 'resources'];
+            tabs.forEach(tab => {
+                const content = document.getElementById('content-' + tab);
+                const tabBtn = document.getElementById('tab-' + tab);
+                if (tab === tabName) {
+                    content.classList.remove('hidden');
+                    tabBtn.className = tabBtn.className.replace('tab-inactive', 'tab-active');
+                } else {
+                    content.classList.add('hidden');
+                    tabBtn.className = tabBtn.className.replace('tab-active', 'tab-inactive');
+                }
+            });
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            const color = getAQIColor(aqiData.aqi);
+            
+            document.getElementById('aqi-value').textContent = aqiData.aqi;
+            document.getElementById('aqi-label').textContent = color.label;
+            document.getElementById('aqi-label').className = `text-lg font-semibold ${color.text} mt-1`;
+            document.getElementById('pm25-value').textContent = aqiData.pm25;
+            document.getElementById('advice-text').textContent = getHealthAdvice(aqiData.aqi);
+            document.getElementById('advice-box').className = `${color.bg} text-white rounded-xl p-4`;
+            
+            // Update timestamp
+            const now = new Date();
+            document.getElementById('timestamp').textContent = 'อัปเดต: ' + now.toLocaleTimeString('th-TH');
+            
+            // Check alert
+            if (aqiData.aqi >= healthProfile.alertThreshold) {
+                document.getElementById('alert-box').classList.remove('hidden');
+                document.getElementById('alert-text').textContent = 
+                    `ค่า AQI ปัจจุบัน (${aqiData.aqi}) สูงกว่าเกณฑ์ที่คุณตั้งไว้ (${healthProfile.alertThreshold})`;
+            } else {
+                document.getElementById('alert-box').classList.add('hidden');
+            }
+            
+            updateForecastChart();
+        }
+
+        // Update Chart
+        function updateForecastChart() {
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            
+            if (forecastChart) {
+                forecastChart.destroy();
+            }
+            
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: aqiData.forecast.map(d => d.time),
+                    datasets: [{
+                        label: 'AQI',
+                        data: aqiData.forecast.map(d => d.aqi),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#3b82f6',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: '#f0f0f0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: '#f0f0f0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Map Areas
+        function updateMapAreas() {
+            const areaList = document.getElementById('area-list');
+            areaList.innerHTML = '';
+            
+            aqiData.heatmapData.forEach(area => {
+                const color = getAQIColor(area.pm25 * 2.5);
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full ${color.bg}"></div>
+                        <div>
+                            <div class="font-medium text-gray-800">${area.area}</div>
+                            <div class="text-xs text-gray-500">${area.lat.toFixed(4)}, ${area.lng.toFixed(4)}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-gray-800">${area.pm25} µg/m³</div>
+                        <div class="text-xs ${color.text} font-medium">${color.label}</div>
+                    </div>
+                `;
+                areaList.appendChild(div);
+            });
+        }
+
+        // Update Health Profile
+        function updateHealthProfile() {
+            healthProfile.hasAsthma = document.getElementById('hasAsthma').checked;
+            healthProfile.hasCOPD = document.getElementById('hasCOPD').checked;
+            healthProfile.hasAllergies = document.getElementById('hasAllergies').checked;
+            
+            const hasCondition = healthProfile.hasAsthma || healthProfile.hasCOPD || healthProfile.hasAllergies;
+            document.getElementById('profile-status').textContent = hasCondition
+                ? 'คุณอยู่ในกลุ่มเสี่ยง ระบบจะให้คำแนะนำที่เข้มงวดขึ้น'
+                : 'คุณไม่อยู่ในกลุ่มเสี่ยงพิเศษ';
+            
+            updateDashboard();
+        }
+
+        // Update Threshold
+        function updateThreshold(value) {
+            healthProfile.alertThreshold = parseInt(value);
+            document.getElementById('threshold-display').textContent = value;
+            document.getElementById('threshold-text').textContent = value;
+            updateDashboard();
+        }
+
+        // Initialize AQI Levels
+        function initAQILevels() {
+            const levels = [
+                { range: '0-50', label: 'ดี', color: 'bg-green-500', advice: 'อากาศคุณภาพดี เหมาะสำหรับกิจกรรมกลางแจ้งทุกประเภท' },
+                { range: '51-100', label: 'ปานกลาง', color: 'bg-yellow-500', advice: 'กลุ่มเสี่ยงควรระวัง คนทั่วไปใช้ชีวิตปกติได้' },
+                { range: '101-150', label: 'ไม่ดีต่อกลุ่มเสี่ยง', color: 'bg-orange-500', advice: 'กลุ่มเสี่ยงหลีกเลี่ยงกิจกรรมกลางแจ้งที่หนัก' },
+                { range: '151-200', label: 'ไม่ดี', color: 'bg-red-500', advice: 'ทุกคนควรลดกิจกรรมกลางแจ้ง' },
+                { range: '201+', label: 'อันตราย', color: 'bg-purple-600', advice: 'อยู่ในบ้าน ปิดประตูหน้าต่าง ใช้เครื่องฟอกอากาศ' }
+            ];
+            
+            const container = document.getElementById('aqi-levels');
+            levels.forEach(level => {
+                const div = document.createElement('div');
+                div.className = 'flex gap-3 p-3 bg-gray-50 rounded-lg';
+                div.innerHTML = `
+                    <div class="w-16 h-16 ${level.color} rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                        ${level.range}
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-semibold text-gray-800 mb-1">${level.label}</div>
+                        <div class="text-sm text-gray-600">${level.advice}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Get User Location
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        aqiData.location = `${position.coords.latitude.toFixed(2)}, ${position.coords.longitude.toFixed(2)}`;
+                        document.getElementById('location-text').textContent = aqiData.location;
+                    },
+                    error => {
+                        console.log('Location not available');
+                    }
+                );
+            }
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            updateMapAreas();
+            initAQILevels();
+            getUserLocation();
+        });
+    </script>
+</body>
+</html>
